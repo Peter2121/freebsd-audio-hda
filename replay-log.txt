@@ -1,0 +1,258 @@
+=== 2026-12-15 20:34:23 hda-replay tools/windows/windows-hweq-verbs.txt cad=0 delay=0.02 dry=1
+would send cad=0 0x1b21807
+would send cad=0 0x0170500
+would send cad=0 0x1070500
+would send cad=0 0x1170500
+would send cad=0 0x1770500
+would send cad=0 0x1b2002c
+would send cad=0 0x1b200cc
+would send cad=0 0x1b2000f
+would send cad=0 0x1b202ee
+would send cad=0 0x1b2033e
+would send cad=0 0x1b20423
+would send cad=0 0x1b20582
+would send cad=0 0x1b206ef
+would send cad=0 0x1b2073e
+would send cad=0 0x1b208d9
+would send cad=0 0x1b2097d
+would send cad=0 0x1b20a1e
+would send cad=0 0x1b20bc2
+would send cad=0 0x1b20c03
+would send cad=0 0x1b20d40
+would sleep 0.02
+would send cad=0 0x1b20d48
+would sleep 0.02
+would send cad=0 0x1b2028b
+would send cad=0 0x1b2033f
+would send cad=0 0x1b204de
+would send cad=0 0x1b20582
+would send cad=0 0x1b206fa
+would send cad=0 0x1b2073d
+would send cad=0 0x1b20821
+would send cad=0 0x1b2097d
+would send cad=0 0x1b20a7c
+would send cad=0 0x1b20bc2
+would send cad=0 0x1b20c03
+would send cad=0 0x1b20d41
+would sleep 0.02
+would send cad=0 0x1b20d49
+would sleep 0.02
+would send cad=0 0x1b20244
+would send cad=0 0x1b2033d
+would send cad=0 0x1b204a6
+would send cad=0 0x1b20588
+would send cad=0 0x1b206be
+would send cad=0 0x1b2073a
+would send cad=0 0x1b2085b
+would send cad=0 0x1b20977
+would send cad=0 0x1b20afd
+would send cad=0 0x1b20bc7
+would send cad=0 0x1b20c03
+would send cad=0 0x1b20d42
+would sleep 0.02
+would send cad=0 0x1b20d4a
+would sleep 0.02
+would send cad=0 0x1b2021d
+would send cad=0 0x1b20341
+would send cad=0 0x1b20495
+would send cad=0 0x1b20589
+would send cad=0 0x1b2067b
+would send cad=0 0x1b20739
+would send cad=0 0x1b2086c
+would send cad=0 0x1b20976
+would send cad=0 0x1b20a67
+would send cad=0 0x1b20bc5
+would send cad=0 0x1b20c03
+would send cad=0 0x1b20d43
+would sleep 0.02
+would send cad=0 0x1b20d4b
+would sleep 0.02
+would send cad=0 0x1b202d5
+would send cad=0 0x1b2033b
+would send cad=0 0x1b204a4
+would send cad=0 0x1b205a1
+would send cad=0 0x1b20620
+would send cad=0 0x1b20731
+would send cad=0 0x1b2085d
+would send cad=0 0x1b2095e
+would send cad=0 0x1b20a0a
+would send cad=0 0x1b20bd3
+would send cad=0 0x1b20c03
+would send cad=0 0x1b20d44
+would sleep 0.02
+would send cad=0 0x1b20d4c
+would sleep 0.02
+would send cad=0 0x1b202f0
+would send cad=0 0x1b2034f
+would send cad=0 0x1b2046c
+would send cad=0 0x1b205f5
+would send cad=0 0x1b2061b
+would send cad=0 0x1b20701
+would send cad=0 0x1b20894
+would send cad=0 0x1b2090a
+would send cad=0 0x1b20af5
+would send cad=0 0x1b20bee
+would send cad=0 0x1b20c03
+would send cad=0 0x1b20d45
+would sleep 0.02
+would send cad=0 0x1b20d4d
+would sleep 0.02
+would send cad=0 0x1b202ee
+would send cad=0 0x1b2033e
+would send cad=0 0x1b20423
+would send cad=0 0x1b20582
+would send cad=0 0x1b206ef
+would send cad=0 0x1b2073e
+would send cad=0 0x1b208d9
+would send cad=0 0x1b2097d
+would send cad=0 0x1b20a1e
+would send cad=0 0x1b20bc2
+would send cad=0 0x1b20c03
+would send cad=0 0x1b20d46
+would sleep 0.02
+would send cad=0 0x1b20d4e
+would sleep 0.02
+would send cad=0 0x1b21035
+would send cad=0 0x1b21132
+would send cad=0 0x1b2121c
+would send cad=0 0x1b21304
+would send cad=0 0x1b21421
+would send cad=0 0x1b21500
+would send cad=0 0x1b21674
+would send cad=0 0x1b21700
+would send cad=0 0x1b20162
+would send cad=0 0x1b20003
+would send cad=0 0x1b200a3
+would send cad=0 0x1b20043
+would send cad=0 0x1c18380
+would send cad=0 0x1b21800
+summary: 113 commands, 14 delays, 0 non-zero responses
+=== 2026-12-15 20:56:07 hda-replay tools/windows/windows-hweq-verbs.txt cad=0 delay=0.05 dry=0
+cad=0 0x1b21807 -> 0x00000000
+cad=0 0x0170500 -> 0x00000000
+cad=0 0x1070500 -> 0x00000000
+cad=0 0x1170500 -> 0x00000000
+cad=0 0x1770500 -> 0x00000000
+cad=0 0x1b2002c -> 0x00000000
+cad=0 0x1b200cc -> 0x00000000
+cad=0 0x1b2000f -> 0x00000000
+cad=0 0x1b202ee -> 0x00000000
+cad=0 0x1b2033e -> 0x00000000
+cad=0 0x1b20423 -> 0x00000000
+cad=0 0x1b20582 -> 0x00000000
+cad=0 0x1b206ef -> 0x00000000
+cad=0 0x1b2073e -> 0x00000000
+cad=0 0x1b208d9 -> 0x00000000
+cad=0 0x1b2097d -> 0x00000000
+cad=0 0x1b20a1e -> 0x00000000
+cad=0 0x1b20bc2 -> 0x00000000
+cad=0 0x1b20c03 -> 0x00000000
+cad=0 0x1b20d40 -> 0x00000000
+sleep 0.05
+cad=0 0x1b20d48 -> 0x00000000
+sleep 0.05
+cad=0 0x1b2028b -> 0x00000000
+cad=0 0x1b2033f -> 0x00000000
+cad=0 0x1b204de -> 0x00000000
+cad=0 0x1b20582 -> 0x00000000
+cad=0 0x1b206fa -> 0x00000000
+cad=0 0x1b2073d -> 0x00000000
+cad=0 0x1b20821 -> 0x00000000
+cad=0 0x1b2097d -> 0x00000000
+cad=0 0x1b20a7c -> 0x00000000
+cad=0 0x1b20bc2 -> 0x00000000
+cad=0 0x1b20c03 -> 0x00000000
+cad=0 0x1b20d41 -> 0x00000000
+sleep 0.05
+cad=0 0x1b20d49 -> 0x00000000
+sleep 0.05
+cad=0 0x1b20244 -> 0x00000000
+cad=0 0x1b2033d -> 0x00000000
+cad=0 0x1b204a6 -> 0x00000000
+cad=0 0x1b20588 -> 0x00000000
+cad=0 0x1b206be -> 0x00000000
+cad=0 0x1b2073a -> 0x00000000
+cad=0 0x1b2085b -> 0x00000000
+cad=0 0x1b20977 -> 0x00000000
+cad=0 0x1b20afd -> 0x00000000
+cad=0 0x1b20bc7 -> 0x00000000
+cad=0 0x1b20c03 -> 0x00000000
+cad=0 0x1b20d42 -> 0x00000000
+sleep 0.05
+cad=0 0x1b20d4a -> 0x00000000
+sleep 0.05
+cad=0 0x1b2021d -> 0x00000000
+cad=0 0x1b20341 -> 0x00000000
+cad=0 0x1b20495 -> 0x00000000
+cad=0 0x1b20589 -> 0x00000000
+cad=0 0x1b2067b -> 0x00000000
+cad=0 0x1b20739 -> 0x00000000
+cad=0 0x1b2086c -> 0x00000000
+cad=0 0x1b20976 -> 0x00000000
+cad=0 0x1b20a67 -> 0x00000000
+cad=0 0x1b20bc5 -> 0x00000000
+cad=0 0x1b20c03 -> 0x00000000
+cad=0 0x1b20d43 -> 0x00000000
+sleep 0.05
+cad=0 0x1b20d4b -> 0x00000000
+sleep 0.05
+cad=0 0x1b202d5 -> 0x00000000
+cad=0 0x1b2033b -> 0x00000000
+cad=0 0x1b204a4 -> 0x00000000
+cad=0 0x1b205a1 -> 0x00000000
+cad=0 0x1b20620 -> 0x00000000
+cad=0 0x1b20731 -> 0x00000000
+cad=0 0x1b2085d -> 0x00000000
+cad=0 0x1b2095e -> 0x00000000
+cad=0 0x1b20a0a -> 0x00000000
+cad=0 0x1b20bd3 -> 0x00000000
+cad=0 0x1b20c03 -> 0x00000000
+cad=0 0x1b20d44 -> 0x00000000
+sleep 0.05
+cad=0 0x1b20d4c -> 0x00000000
+sleep 0.05
+cad=0 0x1b202f0 -> 0x00000000
+cad=0 0x1b2034f -> 0x00000000
+cad=0 0x1b2046c -> 0x00000000
+cad=0 0x1b205f5 -> 0x00000000
+cad=0 0x1b2061b -> 0x00000000
+cad=0 0x1b20701 -> 0x00000000
+cad=0 0x1b20894 -> 0x00000000
+cad=0 0x1b2090a -> 0x00000000
+cad=0 0x1b20af5 -> 0x00000000
+cad=0 0x1b20bee -> 0x00000000
+cad=0 0x1b20c03 -> 0x00000000
+cad=0 0x1b20d45 -> 0x00000000
+sleep 0.05
+cad=0 0x1b20d4d -> 0x00000000
+sleep 0.05
+cad=0 0x1b202ee -> 0x00000000
+cad=0 0x1b2033e -> 0x00000000
+cad=0 0x1b20423 -> 0x00000000
+cad=0 0x1b20582 -> 0x00000000
+cad=0 0x1b206ef -> 0x00000000
+cad=0 0x1b2073e -> 0x00000000
+cad=0 0x1b208d9 -> 0x00000000
+cad=0 0x1b2097d -> 0x00000000
+cad=0 0x1b20a1e -> 0x00000000
+cad=0 0x1b20bc2 -> 0x00000000
+cad=0 0x1b20c03 -> 0x00000000
+cad=0 0x1b20d46 -> 0x00000000
+sleep 0.05
+cad=0 0x1b20d4e -> 0x00000000
+sleep 0.05
+cad=0 0x1b21035 -> 0x00000000
+cad=0 0x1b21132 -> 0x00000000
+cad=0 0x1b2121c -> 0x00000000
+cad=0 0x1b21304 -> 0x00000000
+cad=0 0x1b21421 -> 0x00000000
+cad=0 0x1b21500 -> 0x00000000
+cad=0 0x1b21674 -> 0x00000000
+cad=0 0x1b21700 -> 0x00000000
+cad=0 0x1b20162 -> 0x00000000
+cad=0 0x1b20003 -> 0x00000000
+cad=0 0x1b200a3 -> 0x00000000
+cad=0 0x1b20043 -> 0x00000000
+cad=0 0x1c18380 -> 0x00000000
+cad=0 0x1b21800 -> 0x00000000
+summary: 113 commands, 14 delays, 0 non-zero responses

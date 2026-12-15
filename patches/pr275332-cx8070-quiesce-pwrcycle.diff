@@ -1,0 +1,266 @@
+PR 275332: Conexant CX8070 / Synaptics SN6140 HDA codec - quiesce at
+shutdown and power cycle at attach/resume/reconfig.
+
+Against: FreeBSD releng/15.1 (src commit bb03631fe3b7), sys/dev/sound/pci/hda
+Apply:   cd /usr/src && patch -p1 < pr275332-cx8070-quiesce-pwrcycle.diff
+         (or: git apply pr275332-cx8070-quiesce-pwrcycle.diff)
+
+* hdac.h/hdacc.c: add HDA_CODEC_CX8070 (14f1:1f86) and HDA_CODEC_SN6140
+  (14f1:1f87) and their names; hdacc now passes device_shutdown down to
+  its function groups (bus_generic_shutdown), so hdaa gets shutdown calls.
+* hdaa.c (only for these two codecs):
+  - hdaa_shutdown(): stop streams, mute DAC outputs, EAPD off, output
+    pins off, all nodes + AFG to D3 (like Linux cx_auto_shutdown +
+    snd_hda_codec_shutdown, and Windows).
+  - hdaa_powerup(): if the AFG is not in D3, put all nodes + AFG in D3,
+    hold hint.hdaa.N.pwrcycle_ms (default 300, 0 = no D3 phase), then D0
+    with PS-Act verification (like Linux hda_set_power_state()).
+  - reconfig sysctl also power cycles, so "sysctl dev.hdaa.N.reconfig=1"
+    recovers a latched codec at runtime.
+--- a/sys/dev/sound/pci/hda/hdac.h
++++ b/sys/dev/sound/pci/hda/hdac.h
+@@ -812,6 +812,8 @@
+ #define HDA_CODEC_CX20756	HDA_CODEC_CONSTRUCT(CONEXANT, 0x5114)
+ #define HDA_CODEC_CX20757	HDA_CODEC_CONSTRUCT(CONEXANT, 0x5115)
+ #define HDA_CODEC_CX20952	HDA_CODEC_CONSTRUCT(CONEXANT, 0x51d7)
++#define HDA_CODEC_CX8070	HDA_CODEC_CONSTRUCT(CONEXANT, 0x1f86)
++#define HDA_CODEC_SN6140	HDA_CODEC_CONSTRUCT(CONEXANT, 0x1f87)
+ #define HDA_CODEC_CXXXXX	HDA_CODEC_CONSTRUCT(CONEXANT, 0xffff)
+ 
+ /* VIA */
+--- a/sys/dev/sound/pci/hda/hdacc.c
++++ b/sys/dev/sound/pci/hda/hdacc.c
+@@ -301,6 +301,8 @@
+ 	{ HDA_CODEC_CX20756, 0,		"Conexant CX20756" },
+ 	{ HDA_CODEC_CX20757, 0,		"Conexant CX20757" },
+ 	{ HDA_CODEC_CX20952, 0,		"Conexant CX20952" },
++	{ HDA_CODEC_CX8070, 0,		"Conexant CX8070" },
++	{ HDA_CODEC_SN6140, 0,		"Synaptics SN6140" },
+ 	{ HDA_CODEC_VT1708_8, 0,	"VIA VT1708_8" },
+ 	{ HDA_CODEC_VT1708_9, 0,	"VIA VT1708_9" },
+ 	{ HDA_CODEC_VT1708_A, 0,	"VIA VT1708_A" },
+@@ -772,6 +774,7 @@
+ 	DEVMETHOD(device_detach,	hdacc_detach),
+ 	DEVMETHOD(device_suspend,	hdacc_suspend),
+ 	DEVMETHOD(device_resume,	hdacc_resume),
++	DEVMETHOD(device_shutdown,	bus_generic_shutdown),
+ 	/* Bus interface */
+ 	DEVMETHOD(bus_child_location,	hdacc_child_location),
+ 	DEVMETHOD(bus_child_pnpinfo,	hdacc_child_pnpinfo_method),
+--- a/sys/dev/sound/pci/hda/hdaa.c
++++ b/sys/dev/sound/pci/hda/hdaa.c
+@@ -5272,12 +5272,118 @@
+ 
+ 	hdaa_gpio_commit(devinfo);
+ 	hdaa_gpo_commit(devinfo);
++}
++
++/*
++ * Conexant CX8070 (14f1:1f86) and Synaptics SN6140 (14f1:1f87).
++ *
++ * With AC connected the codec stays powered in S5 and keeps all its state
++ * across reboot and power-off; HDA link reset and function group reset do
++ * not clear it.  If the codec is left in D0 with EAPD on (FreeBSD did not
++ * quiesce it at shutdown), plugging cables into the switched-off laptop or
++ * the power-on ramp can latch a fault in the speaker amplifier: the speaker
++ * squeals, then the speaker pin gets disabled behind the driver's back
++ * (pin control reads 0, Conexant coefficient 0x1c/3 bit 0 set; apparently
++ * an amplifier protection) and the speakers stay silent.  Only a D3 -> D0
++ * transition clears the latch.  Windows and Linux put the codec in D3 at
++ * shutdown and when idle.  See PR 275332.
++ */
++static int
++hdaa_codec_needs_pwrcycle(struct hdaa_devinfo *devinfo)
++{
++
++	switch (hdaa_codec_id(devinfo)) {
++	case HDA_CODEC_CX8070:
++	case HDA_CODEC_SN6140:
++		return (1);
++	default:
++		return (0);
++	}
++}
++
++/*
++ * Set a power state and wait (up to timeout ms) until the node reports it
++ * as the actual power state (PS-Act), like Linux hda_set_power_state().
++ */
++static int
++hdaa_set_power_state_wait(struct hdaa_devinfo *devinfo, nid_t nid,
++    uint32_t state, int timeout)
++{
++	uint32_t res;
++	int i;
++
++	hda_command(devinfo->dev, HDA_CMD_SET_POWER_STATE(0, nid, state));
++	res = HDA_INVALID;
++	for (i = 0; i <= timeout; i++) {
++		res = hda_command(devinfo->dev,
++		    HDA_CMD_GET_POWER_STATE(0, nid));
++		if (res != HDA_INVALID &&
++		    HDA_CMD_GET_POWER_STATE_ACT(res) == state)
++			return (0);
++		DELAY(1000);
++	}
++	device_printf(devinfo->dev,
++	    "nid %d did not reach power state D%u (response 0x%08x)\n",
++	    nid, state, res);
++	return (ETIMEDOUT);
++}
++
++/*
++ * Power cycle the whole function group: all nodes and the AFG to D3, hold,
++ * then back to D0 with verification.  The hold time can be changed with
++ * hint.hdaa.N.pwrcycle_ms (default 300, 0 disables the D3 phase).
++ */
++static void
++hdaa_powerup_cycle(struct hdaa_devinfo *devinfo)
++{
++	uint32_t res;
++	int hold, i;
++
++	hold = 300;
++	resource_int_value(device_get_name(devinfo->dev),
++	    device_get_unit(devinfo->dev), "pwrcycle_ms", &hold);
++	res = hda_command(devinfo->dev,
++	    HDA_CMD_GET_POWER_STATE(0, devinfo->nid));
++	if (hold > 0 && res != HDA_INVALID &&
++	    HDA_CMD_GET_POWER_STATE_ACT(res) != HDA_CMD_POWER_STATE_D3) {
++		HDA_BOOTVERBOSE(
++			device_printf(devinfo->dev,
++			    "Power cycling the codec: AFG was D%u, "
++			    "D3 for %d ms\n",
++			    HDA_CMD_GET_POWER_STATE_ACT(res), hold);
++		);
++		for (i = devinfo->startnode; i < devinfo->endnode; i++) {
++			hda_command(devinfo->dev,
++			    HDA_CMD_SET_POWER_STATE(0,
++			    i, HDA_CMD_POWER_STATE_D3));
++		}
++		hdaa_set_power_state_wait(devinfo, devinfo->nid,
++		    HDA_CMD_POWER_STATE_D3, 100);
++		DELAY(hold * 1000);
++	} else {
++		HDA_BOOTVERBOSE(
++			device_printf(devinfo->dev,
++			    "Codec power state at power-up: 0x%08x, "
++			    "no D3 phase\n", res);
++		);
++	}
++	hdaa_set_power_state_wait(devinfo, devinfo->nid,
++	    HDA_CMD_POWER_STATE_D0, 100);
++	for (i = devinfo->startnode; i < devinfo->endnode; i++) {
++		hdaa_set_power_state_wait(devinfo, i,
++		    HDA_CMD_POWER_STATE_D0, 10);
++	}
+ }
+ 
+ static void
+ hdaa_powerup(struct hdaa_devinfo *devinfo)
+ {
+ 	int i;
++
++	if (hdaa_codec_needs_pwrcycle(devinfo)) {
++		hdaa_powerup_cycle(devinfo);
++		return;
++	}
+ 
+ 	hda_command(devinfo->dev,
+ 	    HDA_CMD_SET_POWER_STATE(0,
+@@ -6499,6 +6605,8 @@
+ 	}
+ 	hdaa_lock(devinfo);
+ 	hdaa_unconfigure(dev);
++	if (hdaa_codec_needs_pwrcycle(devinfo))
++		hdaa_powerup(devinfo);
+ 	hdaa_configure(dev);
+ 	hdaa_unlock(devinfo);
+ 	bus_attach_children(dev);
+@@ -6511,7 +6619,78 @@
+ 	return (0);
+ }
+ 
++/*
++ * Leave the codec quiet and in D3 before reboot/power-off, as Linux
++ * (cx_auto_shutdown + snd_hda_codec_shutdown) and Windows do: stop streams,
++ * mute DAC outputs, EAPD off, output pins off, all nodes and the AFG to D3.
++ * Only for the codecs above for now; others are left untouched.
++ */
+ static int
++hdaa_shutdown(device_t dev)
++{
++	struct hdaa_devinfo *devinfo = device_get_softc(dev);
++	struct hdaa_widget *w;
++	uint32_t val;
++	int i;
++
++	bus_generic_shutdown(dev);
++	if (devinfo == NULL || devinfo->widget == NULL ||
++	    !hdaa_codec_needs_pwrcycle(devinfo))
++		return (0);
++
++	HDA_BOOTHVERBOSE(
++		device_printf(dev, "Shutdown: quiescing the codec...\n");
++	);
++	hdaa_lock(devinfo);
++	callout_stop(&devinfo->poll_jack);
++	for (i = 0; i < devinfo->num_chans; i++) {
++		if (devinfo->chans[i].flags & HDAA_CHN_RUNNING)
++			hdaa_channel_stop(&devinfo->chans[i]);
++	}
++	for (i = devinfo->startnode; i < devinfo->endnode; i++) {
++		w = hdaa_widget_get(devinfo, i);
++		if (w == NULL)
++			continue;
++		if (w->type == HDA_PARAM_AUDIO_WIDGET_CAP_TYPE_AUDIO_OUTPUT &&
++		    HDA_PARAM_AUDIO_WIDGET_CAP_OUT_AMP(w->param.widget_cap)) {
++			hda_command(dev, HDA_CMD_SET_AMP_GAIN_MUTE(0, w->nid,
++			    HDA_CMD_SET_AMP_GAIN_MUTE_OUTPUT |
++			    HDA_CMD_SET_AMP_GAIN_MUTE_LEFT |
++			    HDA_CMD_SET_AMP_GAIN_MUTE_RIGHT |
++			    HDA_CMD_SET_AMP_GAIN_MUTE_MUTE));
++		}
++		if (w->type != HDA_PARAM_AUDIO_WIDGET_CAP_TYPE_PIN_COMPLEX)
++			continue;
++		if (w->param.eapdbtl != HDA_INVALID) {
++			val = w->param.eapdbtl &
++			    ~HDA_CMD_SET_EAPD_BTL_ENABLE_EAPD;
++			if (devinfo->quirks & HDAA_QUIRK_EAPDINV)
++				val ^= HDA_CMD_SET_EAPD_BTL_ENABLE_EAPD;
++			hda_command(dev,
++			    HDA_CMD_SET_EAPD_BTL_ENABLE(0, w->nid, val));
++		}
++		if (HDA_PARAM_PIN_CAP_OUTPUT_CAP(w->wclass.pin.cap)) {
++			hda_command(dev, HDA_CMD_SET_PIN_WIDGET_CTRL(0, w->nid,
++			    w->wclass.pin.ctrl &
++			    ~(HDA_CMD_SET_PIN_WIDGET_CTRL_HPHN_ENABLE |
++			    HDA_CMD_SET_PIN_WIDGET_CTRL_OUT_ENABLE)));
++		}
++	}
++	DELAY(100000);	/* depop, as Linux without EPSS */
++	for (i = devinfo->startnode; i < devinfo->endnode; i++) {
++		hda_command(dev, HDA_CMD_SET_POWER_STATE(0, i,
++		    HDA_CMD_POWER_STATE_D3));
++	}
++	hdaa_set_power_state_wait(devinfo, devinfo->nid,
++	    HDA_CMD_POWER_STATE_D3, 100);
++	hdaa_unlock(devinfo);
++	HDA_BOOTHVERBOSE(
++		device_printf(dev, "Shutdown: codec in D3\n");
++	);
++	return (0);
++}
++
++static int
+ hdaa_suspend(device_t dev)
+ {
+ 	struct hdaa_devinfo *devinfo = device_get_softc(dev);
+@@ -6857,6 +7036,7 @@
+ 	DEVMETHOD(device_detach,	hdaa_detach),
+ 	DEVMETHOD(device_suspend,	hdaa_suspend),
+ 	DEVMETHOD(device_resume,	hdaa_resume),
++	DEVMETHOD(device_shutdown,	hdaa_shutdown),
+ 	/* Bus interface */
+ 	DEVMETHOD(bus_print_child,	hdaa_print_child),
+ 	DEVMETHOD(bus_child_location,	hdaa_child_location),

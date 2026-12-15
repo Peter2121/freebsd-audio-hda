@@ -1,0 +1,510 @@
+=== 2026-12-15 20:04:11 hda-eqdump after-windows
+  plain 0x1b 0xa00 0 -> 0x0000000c
+  reg 00: 0x0000000c   win-last 0x43
+  reg 01: 0x00000072   win-last 0x62
+  reg 02: 0x000000ee   win-last 0xee
+  reg 03: 0x0000003e   win-last 0x3e
+  reg 04: 0x00000023   win-last 0x23
+  reg 05: 0x00000082   win-last 0x82
+  reg 06: 0x000000ef   win-last 0xef
+  reg 07: 0x0000003e   win-last 0x3e
+  reg 08: 0x000000d9   win-last 0xd9
+  reg 09: 0x0000007d   win-last 0x7d
+  reg 0a: 0x0000001e   win-last 0x1e
+  reg 0b: 0x000000c2   win-last 0xc2
+  reg 0c: 0x00000003   win-last 0x03
+  reg 0d: 0x00000040   win-last 0x4e
+  reg 0e: 0x00000000   win-last 
+  reg 0f: 0x00000000   win-last 
+  reg 10: 0x000000a2   win-last 0x35
+  reg 11: 0x00000065   win-last 0x32
+  reg 12: 0x00000000   win-last 0x1c
+  reg 13: 0x00000004   win-last 0x04
+  reg 14: 0x00000024   win-last 0x21
+  reg 15: 0x00000000   win-last 0x00
+  reg 16: 0x0000007b   win-last 0x74
+  reg 17: 0x00000000   win-last 0x00
+  reg 18: 0x00000007   win-last 0x00
+  reg 19: 0x00000000   win-last 
+  reg 1a: 0x00000000   win-last 
+  reg 1b: 0x00000000   win-last 
+  reg 1c: 0x00000000   win-last 
+  reg 1d: 0x00000000   win-last 
+  reg 1e: 0x00000000   win-last 
+  reg 1f: 0x00000000   win-last 
+=== 2026-12-15 20:11:43 hda-eqdump silent
+  plain 0x1b 0xa00 0 -> 0x0000000c
+  reg 00: 0x0000000c   win-last 0x43
+  reg 01: 0x00000072   win-last 0x62
+  reg 02: 0x000000ee   win-last 0xee
+  reg 03: 0x0000003e   win-last 0x3e
+  reg 04: 0x00000023   win-last 0x23
+  reg 05: 0x00000082   win-last 0x82
+  reg 06: 0x000000ef   win-last 0xef
+  reg 07: 0x0000003e   win-last 0x3e
+  reg 08: 0x000000d9   win-last 0xd9
+  reg 09: 0x0000007d   win-last 0x7d
+  reg 0a: 0x0000001e   win-last 0x1e
+  reg 0b: 0x000000c2   win-last 0xc2
+  reg 0c: 0x00000003   win-last 0x03
+  reg 0d: 0x00000040   win-last 0x4e
+  reg 0e: 0x00000000   win-last 
+  reg 0f: 0x00000000   win-last 
+  reg 10: 0x000000a2   win-last 0x35
+  reg 11: 0x00000065   win-last 0x32
+  reg 12: 0x00000000   win-last 0x1c
+  reg 13: 0x00000004   win-last 0x04
+  reg 14: 0x00000024   win-last 0x21
+  reg 15: 0x00000000   win-last 0x00
+  reg 16: 0x0000007b   win-last 0x74
+  reg 17: 0x00000000   win-last 0x00
+  reg 18: 0x00000007   win-last 0x00
+  reg 19: 0x00000000   win-last 
+  reg 1a: 0x00000000   win-last 
+  reg 1b: 0x00000000   win-last 
+  reg 1c: 0x00000000   win-last 
+  reg 1d: 0x00000000   win-last 
+  reg 1e: 0x00000000   win-last 
+  reg 1f: 0x00000000   win-last 
+=== 2026-12-15 20:12:39 hda-eqdump playing
+  plain 0x1b 0xa00 0 -> 0x0000000c
+  reg 00: 0x0000000c   win-last 0x43
+  reg 01: 0x00000072   win-last 0x62
+  reg 02: 0x000000ee   win-last 0xee
+  reg 03: 0x0000003e   win-last 0x3e
+  reg 04: 0x00000023   win-last 0x23
+  reg 05: 0x00000082   win-last 0x82
+  reg 06: 0x000000ef   win-last 0xef
+  reg 07: 0x0000003e   win-last 0x3e
+  reg 08: 0x000000d9   win-last 0xd9
+  reg 09: 0x0000007d   win-last 0x7d
+  reg 0a: 0x0000001e   win-last 0x1e
+  reg 0b: 0x000000c2   win-last 0xc2
+  reg 0c: 0x00000003   win-last 0x03
+  reg 0d: 0x00000040   win-last 0x4e
+  reg 0e: 0x00000000   win-last 
+  reg 0f: 0x00000000   win-last 
+  reg 10: 0x000000a2   win-last 0x35
+  reg 11: 0x00000065   win-last 0x32
+  reg 12: 0x00000000   win-last 0x1c
+  reg 13: 0x00000004   win-last 0x04
+  reg 14: 0x00000024   win-last 0x21
+  reg 15: 0x00000000   win-last 0x00
+  reg 16: 0x0000007b   win-last 0x74
+  reg 17: 0x00000000   win-last 0x00
+  reg 18: 0x00000007   win-last 0x00
+  reg 19: 0x00000000   win-last 
+  reg 1a: 0x00000000   win-last 
+  reg 1b: 0x00000000   win-last 
+  reg 1c: 0x00000000   win-last 
+  reg 1d: 0x00000000   win-last 
+  reg 1e: 0x00000000   win-last 
+  reg 1f: 0x00000000   win-last 
+=== 2026-12-15 20:19:12 hda-eqdump snapshot 20261215-201912-poweron-default
+  plain 0x1b 0xa00 0 -> 0x0000000c
+  reg 00: 0x0000000c   win-last 0x43
+  reg 01: 0x00000072   win-last 0x62
+  reg 02: 0x00000000   win-last 0xee
+  reg 03: 0x00000000   win-last 0x3e
+  reg 04: 0x00000000   win-last 0x23
+  reg 05: 0x00000000   win-last 0x82
+  reg 06: 0x00000000   win-last 0xef
+  reg 07: 0x00000000   win-last 0x3e
+  reg 08: 0x00000000   win-last 0xd9
+  reg 09: 0x00000000   win-last 0x7d
+  reg 0a: 0x00000000   win-last 0x1e
+  reg 0b: 0x00000000   win-last 0xc2
+  reg 0c: 0x00000000   win-last 0x03
+  reg 0d: 0x00000000   win-last 0x4e
+  reg 0e: 0x00000000   win-last 
+  reg 0f: 0x00000000   win-last 
+  reg 10: 0x000000a4   win-last 0x35
+  reg 11: 0x00000065   win-last 0x32
+  reg 12: 0x00000000   win-last 0x1c
+  reg 13: 0x00000004   win-last 0x04
+  reg 14: 0x00000024   win-last 0x21
+  reg 15: 0x00000000   win-last 0x00
+  reg 16: 0x0000007b   win-last 0x74
+  reg 17: 0x00000000   win-last 0x00
+  reg 18: 0x00000000   win-last 0x00
+  reg 19: 0x00000000   win-last 
+  reg 1a: 0x00000000   win-last 
+  reg 1b: 0x00000000   win-last 
+  reg 1c: 0x00000000   win-last 
+  reg 1d: 0x00000000   win-last 
+  reg 1e: 0x00000000   win-last 
+  reg 1f: 0x00000000   win-last 
+=== 2026-12-15 20:25:56 hda-eqdump replayed
+  plain 0x1b 0xa00 0 -> 0x00000003
+  reg 00: 0x00000003   win-last 0x43
+  reg 01: 0x00000062   win-last 0x62
+  reg 02: 0x00000000   win-last 0xee
+  reg 03: 0x00000000   win-last 0x3e
+  reg 04: 0x00000000   win-last 0x23
+  reg 05: 0x00000000   win-last 0x82
+  reg 06: 0x00000000   win-last 0xef
+  reg 07: 0x00000000   win-last 0x3e
+  reg 08: 0x00000000   win-last 0xd9
+  reg 09: 0x00000000   win-last 0x7d
+  reg 0a: 0x00000000   win-last 0x1e
+  reg 0b: 0x00000000   win-last 0xc2
+  reg 0c: 0x00000000   win-last 0x03
+  reg 0d: 0x0000000e   win-last 0x4e
+  reg 0e: 0x00000000   win-last 
+  reg 0f: 0x00000000   win-last 
+  reg 10: 0x00000035   win-last 0x35
+  reg 11: 0x00000032   win-last 0x32
+  reg 12: 0x0000001c   win-last 0x1c
+  reg 13: 0x00000004   win-last 0x04
+  reg 14: 0x00000021   win-last 0x21
+  reg 15: 0x00000000   win-last 0x00
+  reg 16: 0x00000074   win-last 0x74
+  reg 17: 0x00000000   win-last 0x00
+  reg 18: 0x00000007   win-last 0x00
+  reg 19: 0x00000001   win-last 
+  reg 1a: 0x00000004   win-last 
+  reg 1b: 0x00000000   win-last 
+  reg 1c: 0x00000000   win-last 
+  reg 1d: 0x00000000   win-last 
+  reg 1e: 0x00000000   win-last 
+  reg 1f: 0x00000000   win-last 
+=== 2026-12-15 20:27:35 hda-eqdump after-fgreset
+  plain 0x1b 0xa00 0 -> 0x00000003
+  reg 00: 0x00000003   win-last 0x43
+  reg 01: 0x00000062   win-last 0x62
+  reg 02: 0x00000000   win-last 0xee
+  reg 03: 0x00000000   win-last 0x3e
+  reg 04: 0x00000000   win-last 0x23
+  reg 05: 0x00000000   win-last 0x82
+  reg 06: 0x00000000   win-last 0xef
+  reg 07: 0x00000000   win-last 0x3e
+  reg 08: 0x00000000   win-last 0xd9
+  reg 09: 0x00000000   win-last 0x7d
+  reg 0a: 0x00000000   win-last 0x1e
+  reg 0b: 0x00000000   win-last 0xc2
+  reg 0c: 0x00000000   win-last 0x03
+  reg 0d: 0x0000000e   win-last 0x4e
+  reg 0e: 0x00000000   win-last 
+  reg 0f: 0x00000000   win-last 
+  reg 10: 0x00000035   win-last 0x35
+  reg 11: 0x00000032   win-last 0x32
+  reg 12: 0x0000001c   win-last 0x1c
+  reg 13: 0x00000004   win-last 0x04
+  reg 14: 0x00000021   win-last 0x21
+  reg 15: 0x00000000   win-last 0x00
+  reg 16: 0x00000074   win-last 0x74
+  reg 17: 0x00000000   win-last 0x00
+  reg 18: 0x00000007   win-last 0x00
+  reg 19: 0x00000001   win-last 
+  reg 1a: 0x00000004   win-last 
+  reg 1b: 0x00000000   win-last 
+  reg 1c: 0x00000000   win-last 
+  reg 1d: 0x00000000   win-last 
+  reg 1e: 0x00000000   win-last 
+  reg 1f: 0x00000000   win-last 
+=== 2026-12-15 20:56:26 hda-eqdump replayed-delay
+  plain 0x1b 0xa00 0 -> 0x00000003
+  reg 00: 0x00000003   win-last 0x43
+  reg 01: 0x00000062   win-last 0x62
+  reg 02: 0x00000000   win-last 0xee
+  reg 03: 0x00000000   win-last 0x3e
+  reg 04: 0x00000000   win-last 0x23
+  reg 05: 0x00000000   win-last 0x82
+  reg 06: 0x00000000   win-last 0xef
+  reg 07: 0x00000000   win-last 0x3e
+  reg 08: 0x00000000   win-last 0xd9
+  reg 09: 0x00000000   win-last 0x7d
+  reg 0a: 0x00000000   win-last 0x1e
+  reg 0b: 0x00000000   win-last 0xc2
+  reg 0c: 0x00000000   win-last 0x03
+  reg 0d: 0x0000000e   win-last 0x4e
+  reg 0e: 0x00000000   win-last 
+  reg 0f: 0x00000001   win-last 
+  reg 10: 0x00000035   win-last 0x35
+  reg 11: 0x00000032   win-last 0x32
+  reg 12: 0x0000001c   win-last 0x1c
+  reg 13: 0x00000004   win-last 0x04
+  reg 14: 0x00000021   win-last 0x21
+  reg 15: 0x00000000   win-last 0x00
+  reg 16: 0x00000074   win-last 0x74
+  reg 17: 0x00000000   win-last 0x00
+  reg 18: 0x00000007   win-last 0x00
+  reg 19: 0x0000000a   win-last 
+  reg 1a: 0x00000005   win-last 
+  reg 1b: 0x00000000   win-last 
+  reg 1c: 0x00000000   win-last 
+  reg 1d: 0x00000000   win-last 
+  reg 1e: 0x00000000   win-last 
+  reg 1f: 0x00000000   win-last 
+=== 2026-12-15 20:58:51 hda-eqdump snapshot 20261215-205851-pre-fgreset
+  plain 0x1b 0xa00 0 -> 0x00000003
+  reg 00: 0x00000003   win-last 0x43
+  reg 01: 0x00000062   win-last 0x62
+  reg 02: 0x00000000   win-last 0xee
+  reg 03: 0x00000000   win-last 0x3e
+  reg 04: 0x00000000   win-last 0x23
+  reg 05: 0x00000000   win-last 0x82
+  reg 06: 0x00000000   win-last 0xef
+  reg 07: 0x00000000   win-last 0x3e
+  reg 08: 0x00000000   win-last 0xd9
+  reg 09: 0x00000000   win-last 0x7d
+  reg 0a: 0x00000000   win-last 0x1e
+  reg 0b: 0x00000000   win-last 0xc2
+  reg 0c: 0x00000000   win-last 0x03
+  reg 0d: 0x0000000e   win-last 0x4e
+  reg 0e: 0x00000000   win-last 
+  reg 0f: 0x00000001   win-last 
+  reg 10: 0x00000035   win-last 0x35
+  reg 11: 0x00000032   win-last 0x32
+  reg 12: 0x0000001c   win-last 0x1c
+  reg 13: 0x00000004   win-last 0x04
+  reg 14: 0x00000021   win-last 0x21
+  reg 15: 0x00000000   win-last 0x00
+  reg 16: 0x00000074   win-last 0x74
+  reg 17: 0x00000000   win-last 0x00
+  reg 18: 0x00000007   win-last 0x00
+  reg 19: 0x0000000a   win-last 
+  reg 1a: 0x00000005   win-last 
+  reg 1b: 0x00000000   win-last 
+  reg 1c: 0x00000000   win-last 
+  reg 1d: 0x00000000   win-last 
+  reg 1e: 0x00000000   win-last 
+  reg 1f: 0x00000000   win-last 
+=== 2026-12-15 21:02:23 hda-eqdump snapshot 20261215-210223-post-fgreset2
+  plain 0x1b 0xa00 0 -> 0x00000003
+  reg 00: 0x00000003   win-last 0x43
+  reg 01: 0x00000062   win-last 0x62
+  reg 02: 0x00000000   win-last 0xee
+  reg 03: 0x00000000   win-last 0x3e
+  reg 04: 0x00000000   win-last 0x23
+  reg 05: 0x00000000   win-last 0x82
+  reg 06: 0x00000000   win-last 0xef
+  reg 07: 0x00000000   win-last 0x3e
+  reg 08: 0x00000000   win-last 0xd9
+  reg 09: 0x00000000   win-last 0x7d
+  reg 0a: 0x00000000   win-last 0x1e
+  reg 0b: 0x00000000   win-last 0xc2
+  reg 0c: 0x00000000   win-last 0x03
+  reg 0d: 0x0000000e   win-last 0x4e
+  reg 0e: 0x00000000   win-last 
+  reg 0f: 0x00000001   win-last 
+  reg 10: 0x00000035   win-last 0x35
+  reg 11: 0x00000032   win-last 0x32
+  reg 12: 0x0000001c   win-last 0x1c
+  reg 13: 0x00000004   win-last 0x04
+  reg 14: 0x00000021   win-last 0x21
+  reg 15: 0x00000000   win-last 0x00
+  reg 16: 0x00000074   win-last 0x74
+  reg 17: 0x00000000   win-last 0x00
+  reg 18: 0x00000007   win-last 0x00
+  reg 19: 0x00000001   win-last 
+  reg 1a: 0x00000004   win-last 
+  reg 1b: 0x00000000   win-last 
+  reg 1c: 0x00000000   win-last 
+  reg 1d: 0x00000000   win-last 
+  reg 1e: 0x00000000   win-last 
+  reg 1f: 0x00000000   win-last 
+=== 2026-12-15 21:15:21 hda-eqdump snapshot 20261215-211521-bad-silent
+  plain 0x1b 0xa00 0 -> 0x00000003
+  reg 00: 0x00000003   win-last 0x43
+  reg 01: 0x00000062   win-last 0x62
+  reg 02: 0x00000000   win-last 0xee
+  reg 03: 0x00000000   win-last 0x3e
+  reg 04: 0x00000000   win-last 0x23
+  reg 05: 0x00000000   win-last 0x82
+  reg 06: 0x00000000   win-last 0xef
+  reg 07: 0x00000000   win-last 0x3e
+  reg 08: 0x00000000   win-last 0xd9
+  reg 09: 0x00000000   win-last 0x7d
+  reg 0a: 0x00000000   win-last 0x1e
+  reg 0b: 0x00000000   win-last 0xc2
+  reg 0c: 0x00000000   win-last 0x03
+  reg 0d: 0x0000000e   win-last 0x4e
+  reg 0e: 0x00000000   win-last 
+  reg 0f: 0x00000001   win-last 
+  reg 10: 0x00000035   win-last 0x35
+  reg 11: 0x00000032   win-last 0x32
+  reg 12: 0x0000001c   win-last 0x1c
+  reg 13: 0x00000004   win-last 0x04
+  reg 14: 0x00000021   win-last 0x21
+  reg 15: 0x00000000   win-last 0x00
+  reg 16: 0x00000074   win-last 0x74
+  reg 17: 0x00000000   win-last 0x00
+  reg 18: 0x00000007   win-last 0x00
+  reg 19: 0x000000f1   win-last 
+  reg 1a: 0x0000000f   win-last 
+  reg 1b: 0x00000000   win-last 
+  reg 1c: 0x00000000   win-last 
+  reg 1d: 0x00000000   win-last 
+  reg 1e: 0x00000000   win-last 
+  reg 1f: 0x00000000   win-last 
+=== 2026-12-15 22:17:19 hda-eqdump clean-start
+  plain 0x1b 0xa00 0 -> 0x0000000c
+  reg 00: 0x0000000c   win-last 0x43
+  reg 01: 0x00000072   win-last 0x62
+  reg 02: 0x00000000   win-last 0xee
+  reg 03: 0x00000000   win-last 0x3e
+  reg 04: 0x00000000   win-last 0x23
+  reg 05: 0x00000000   win-last 0x82
+  reg 06: 0x00000000   win-last 0xef
+  reg 07: 0x00000000   win-last 0x3e
+  reg 08: 0x00000000   win-last 0xd9
+  reg 09: 0x00000000   win-last 0x7d
+  reg 0a: 0x00000000   win-last 0x1e
+  reg 0b: 0x00000000   win-last 0xc2
+  reg 0c: 0x00000000   win-last 0x03
+  reg 0d: 0x00000000   win-last 0x4e
+  reg 0e: 0x00000000   win-last 
+  reg 0f: 0x00000000   win-last 
+  reg 10: 0x000000a4   win-last 0x35
+  reg 11: 0x00000065   win-last 0x32
+  reg 12: 0x00000000   win-last 0x1c
+  reg 13: 0x00000004   win-last 0x04
+  reg 14: 0x00000024   win-last 0x21
+  reg 15: 0x00000000   win-last 0x00
+  reg 16: 0x0000007b   win-last 0x74
+  reg 17: 0x00000000   win-last 0x00
+  reg 18: 0x00000000   win-last 0x00
+  reg 19: 0x00000000   win-last 
+  reg 1a: 0x00000000   win-last 
+  reg 1b: 0x00000000   win-last 
+  reg 1c: 0x00000000   win-last 
+  reg 1d: 0x00000000   win-last 
+  reg 1e: 0x00000000   win-last 
+  reg 1f: 0x00000000   win-last 
+=== 2026-12-15 22:23:58 hda-eqdump snapshot 20261215-222358-bad-B1
+  plain 0x1b 0xa00 0 -> 0x0000000c
+  reg 00: 0x0000000c   win-last 0x43
+  reg 01: 0x00000072   win-last 0x62
+  reg 02: 0x00000000   win-last 0xee
+  reg 03: 0x00000000   win-last 0x3e
+  reg 04: 0x00000000   win-last 0x23
+  reg 05: 0x00000000   win-last 0x82
+  reg 06: 0x00000000   win-last 0xef
+  reg 07: 0x00000000   win-last 0x3e
+  reg 08: 0x00000000   win-last 0xd9
+  reg 09: 0x00000000   win-last 0x7d
+  reg 0a: 0x00000000   win-last 0x1e
+  reg 0b: 0x00000000   win-last 0xc2
+  reg 0c: 0x00000000   win-last 0x03
+  reg 0d: 0x00000000   win-last 0x4e
+  reg 0e: 0x00000000   win-last 
+  reg 0f: 0x00000000   win-last 
+  reg 10: 0x000000a4   win-last 0x35
+  reg 11: 0x00000065   win-last 0x32
+  reg 12: 0x00000000   win-last 0x1c
+  reg 13: 0x00000004   win-last 0x04
+  reg 14: 0x00000024   win-last 0x21
+  reg 15: 0x00000000   win-last 0x00
+  reg 16: 0x0000007b   win-last 0x74
+  reg 17: 0x00000000   win-last 0x00
+  reg 18: 0x00000000   win-last 0x00
+  reg 19: 0x00000000   win-last 
+  reg 1a: 0x00000000   win-last 
+  reg 1b: 0x00000000   win-last 
+  reg 1c: 0x00000000   win-last 
+  reg 1d: 0x00000000   win-last 
+  reg 1e: 0x00000000   win-last 
+  reg 1f: 0x00000000   win-last 
+=== 2026-12-15 22:30:47 hda-eqdump snapshot 20261215-223047-bad-B1bis
+  plain 0x1b 0xa00 0 -> 0x0000000c
+  reg 00: 0x0000000c   win-last 0x43
+  reg 01: 0x00000072   win-last 0x62
+  reg 02: 0x00000000   win-last 0xee
+  reg 03: 0x00000000   win-last 0x3e
+  reg 04: 0x00000000   win-last 0x23
+  reg 05: 0x00000000   win-last 0x82
+  reg 06: 0x00000000   win-last 0xef
+  reg 07: 0x00000000   win-last 0x3e
+  reg 08: 0x00000000   win-last 0xd9
+  reg 09: 0x00000000   win-last 0x7d
+  reg 0a: 0x00000000   win-last 0x1e
+  reg 0b: 0x00000000   win-last 0xc2
+  reg 0c: 0x00000000   win-last 0x03
+  reg 0d: 0x00000000   win-last 0x4e
+  reg 0e: 0x00000000   win-last 
+  reg 0f: 0x00000000   win-last 
+  reg 10: 0x000000a4   win-last 0x35
+  reg 11: 0x00000065   win-last 0x32
+  reg 12: 0x00000000   win-last 0x1c
+  reg 13: 0x00000004   win-last 0x04
+  reg 14: 0x00000024   win-last 0x21
+  reg 15: 0x00000000   win-last 0x00
+  reg 16: 0x0000007b   win-last 0x74
+  reg 17: 0x00000000   win-last 0x00
+  reg 18: 0x00000000   win-last 0x00
+  reg 19: 0x00000000   win-last 
+  reg 1a: 0x00000000   win-last 
+  reg 1b: 0x00000000   win-last 
+  reg 1c: 0x00000000   win-last 
+  reg 1d: 0x00000000   win-last 
+  reg 1e: 0x00000000   win-last 
+  reg 1f: 0x00000000   win-last 
+=== 2026-12-15 22:45:20 hda-eqdump snapshot 20261215-224520-good-B1
+  plain 0x1b 0xa00 0 -> 0x0000000c
+  reg 00: 0x0000000c   win-last 0x43
+  reg 01: 0x00000072   win-last 0x62
+  reg 02: 0x00000000   win-last 0xee
+  reg 03: 0x00000000   win-last 0x3e
+  reg 04: 0x00000000   win-last 0x23
+  reg 05: 0x00000000   win-last 0x82
+  reg 06: 0x00000000   win-last 0xef
+  reg 07: 0x00000000   win-last 0x3e
+  reg 08: 0x00000000   win-last 0xd9
+  reg 09: 0x00000000   win-last 0x7d
+  reg 0a: 0x00000000   win-last 0x1e
+  reg 0b: 0x00000000   win-last 0xc2
+  reg 0c: 0x00000000   win-last 0x03
+  reg 0d: 0x00000000   win-last 0x4e
+  reg 0e: 0x00000000   win-last 
+  reg 0f: 0x00000000   win-last 
+  reg 10: 0x000000a4   win-last 0x35
+  reg 11: 0x00000065   win-last 0x32
+  reg 12: 0x00000000   win-last 0x1c
+  reg 13: 0x00000004   win-last 0x04
+  reg 14: 0x00000024   win-last 0x21
+  reg 15: 0x00000000   win-last 0x00
+  reg 16: 0x0000007b   win-last 0x74
+  reg 17: 0x00000000   win-last 0x00
+  reg 18: 0x00000000   win-last 0x00
+  reg 19: 0x00000000   win-last 
+  reg 1a: 0x00000000   win-last 
+  reg 1b: 0x00000000   win-last 
+  reg 1c: 0x00000000   win-last 
+  reg 1d: 0x00000000   win-last 
+  reg 1e: 0x00000000   win-last 
+  reg 1f: 0x00000000   win-last 
+=== 2026-12-15 22:49:54 hda-eqdump snapshot 20261215-224954-good-B1bis
+  plain 0x1b 0xa00 0 -> 0x0000000c
+  reg 00: 0x0000000c   win-last 0x43
+  reg 01: 0x00000072   win-last 0x62
+  reg 02: 0x00000000   win-last 0xee
+  reg 03: 0x00000000   win-last 0x3e
+  reg 04: 0x00000000   win-last 0x23
+  reg 05: 0x00000000   win-last 0x82
+  reg 06: 0x00000000   win-last 0xef
+  reg 07: 0x00000000   win-last 0x3e
+  reg 08: 0x00000000   win-last 0xd9
+  reg 09: 0x00000000   win-last 0x7d
+  reg 0a: 0x00000000   win-last 0x1e
+  reg 0b: 0x00000000   win-last 0xc2
+  reg 0c: 0x00000000   win-last 0x03
+  reg 0d: 0x00000000   win-last 0x4e
+  reg 0e: 0x00000000   win-last 
+  reg 0f: 0x00000000   win-last 
+  reg 10: 0x000000a4   win-last 0x35
+  reg 11: 0x00000065   win-last 0x32
+  reg 12: 0x00000000   win-last 0x1c
+  reg 13: 0x00000004   win-last 0x04
+  reg 14: 0x00000024   win-last 0x21
+  reg 15: 0x00000000   win-last 0x00
+  reg 16: 0x0000007b   win-last 0x74
+  reg 17: 0x00000000   win-last 0x00
+  reg 18: 0x00000000   win-last 0x00
+  reg 19: 0x00000000   win-last 
+  reg 1a: 0x00000000   win-last 
+  reg 1b: 0x00000000   win-last 
+  reg 1c: 0x00000000   win-last 
+  reg 1d: 0x00000000   win-last 
+  reg 1e: 0x00000000   win-last 
+  reg 1f: 0x00000000   win-last 

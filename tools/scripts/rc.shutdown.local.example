@@ -1,0 +1,9 @@
+#!/bin/sh
+# Example /etc/rc.shutdown.local for TEST H1 (codec quiesce before reboot).
+# Install:  cp rc.shutdown.local.example /etc/rc.shutdown.local ; chmod 755 ...
+#           (back up an existing /etc/rc.shutdown.local first!)
+# NOTE: rc.shutdown runs for "shutdown -r now", "shutdown -p now" and for the
+#       desktop's reboot/poweroff if it goes through shutdown(8)/init.  The
+#       bare reboot(8)/halt(8) commands SKIP rc.shutdown - do not use them
+#       during this test.
+/usr/home/peter/Programming/freebsd-audio-hda/tools/scripts/hda-quiesce.sh 0

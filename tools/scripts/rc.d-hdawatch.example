@@ -1,0 +1,43 @@
+#!/bin/sh
+#
+# Example rc.d script: start tools/scripts/hda-watch.sh at boot, BEFORE
+# kld_list (i915kms) is loaded, so the log shows the codec state from the
+# moment the filesystems are mounted.
+#
+# Install (as root):
+#   cp rc.d-hdawatch.example /usr/local/etc/rc.d/hdawatch
+#   chmod 555 /usr/local/etc/rc.d/hdawatch
+#   sysrc hdawatch_enable=YES
+#   service hdawatch start          # or reboot
+# Remove:  sysrc -x hdawatch_enable; rm /usr/local/etc/rc.d/hdawatch
+#
+# PROVIDE: hdawatch
+# REQUIRE: FILESYSTEMS
+# BEFORE: kld
+
+. /etc/rc.subr
+
+name=hdawatch
+rcvar=hdawatch_enable
+start_cmd="hdawatch_start"
+stop_cmd="hdawatch_stop"
+
+load_rc_config $name
+: ${hdawatch_enable:=NO}
+: ${hdawatch_dir:=/usr/home/peter/Programming/freebsd-audio-hda}
+: ${hdawatch_interval:=1}
+pidfile=/var/run/hdawatch.pid
+
+hdawatch_start()
+{
+	/usr/sbin/daemon -f -p ${pidfile} /bin/sh \
+	    ${hdawatch_dir}/tools/scripts/hda-watch.sh ${hdawatch_interval}
+	echo "hdawatch started"
+}
+
+hdawatch_stop()
+{
+	[ -f ${pidfile} ] && kill $(cat ${pidfile}) && rm -f ${pidfile}
+}
+
+run_rc_command "$1"

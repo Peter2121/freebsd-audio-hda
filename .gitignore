@@ -1,0 +1,38 @@
+# Files that contain (or may contain) personal or machine-identifying data.
+# This repository is public.
+
+# --- Raw diagnostic captures -------------------------------------------
+# hda-snapshot.sh / hda-recover.sh output: hostname and domain, user
+# names, PulseAudio cookie, process list (fstat), uname, boot history.
+snapshots/
+
+# Windows collector archive (collect-audio-info.ps1): Windows account and
+# computer name in the transcript, registry exports with machine-specific
+# instance IDs, PnP/driver inventory, system event log.
+hda-windows-*.zip
+hda-windows-*/
+
+# Linux live capture (linux-hda-capture.sh): hostname, dmesg (MAC
+# addresses, serials), alsa-info, sysfs data.
+linux-hda-*/
+
+# hda-marker.sh log: includes `last` output (boot/shutdown history of the
+# machine, also from before the tests).
+marker-log.txt
+
+# --- Build artifacts (may embed absolute build paths) -------------------
+tools/hdaverb/cli/hdaverb
+tools/hdaverb/kmod/machine
+tools/hdaverb/kmod/x86
+tools/hdaverb/kmod/i386
+*.o
+*.ko
+*.pieo
+*.debug
+*.full
+.depend
+.depend.*
+export_syms
+opt_*.h
+tools/hdaverb/kmod/*_if.h
+*.core

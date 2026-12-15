@@ -1,0 +1,141 @@
+# Windows Conexant driver (CHDRT64ISST.sys 9.0.285.40) hardware-EQ init for
+# the E15 codec 14f1:1f86 SSID 17aa:507a, from registry
+# HKLM\...\Class\{4d36e96c-...}\0004\GlobalSettings\ConexantOverride\Conexant\HWEQVerbs
+# (generated from cxapo_17AA507A_Rev003.prop), collected 2026-12-15.
+# Values are plain 32-bit HDA commands, written in value-name order (9, 15..140).
+# 0xffffffff entries = delay markers (hda-replay.sh sleeps -d seconds).
+#
+# Decoding:
+#   0x01b2RRVV = nid 0x1b (vendor widget), 4-bit verb 0x2, payload RR VV
+#                -> Conexant indirect register RR := VV (EQ / speaker DSP)
+#   0x0017 0500 = AFG (nid 0x01) power D0;  0x0107/0x0117/0x0177 0500 = nid
+#                0x10, 0x11, 0x17 power D0
+#   0x01c18380 = nid 0x1c vendor verb 0x183 param 0x80
+# Replay: tools/scripts/hda-replay.sh tools/windows/windows-hweq-verbs.txt
+0x01b21807	# 9
+0x00170500	# 15
+0x01070500	# 16
+0x01170500	# 17
+0x01770500	# 18
+0x01b2002c	# 19
+0x01b200cc	# 20
+0x01b2000f	# 21
+0x01b202ee	# 22
+0x01b2033e	# 23
+0x01b20423	# 24
+0x01b20582	# 25
+0x01b206ef	# 26
+0x01b2073e	# 27
+0x01b208d9	# 28
+0x01b2097d	# 29
+0x01b20a1e	# 30
+0x01b20bc2	# 31
+0x01b20c03	# 32
+0x01b20d40	# 33
+0xffffffff	# 34 delay
+0x01b20d48	# 35
+0xffffffff	# 36 delay
+0x01b2028b	# 37
+0x01b2033f	# 38
+0x01b204de	# 39
+0x01b20582	# 40
+0x01b206fa	# 41
+0x01b2073d	# 42
+0x01b20821	# 43
+0x01b2097d	# 44
+0x01b20a7c	# 45
+0x01b20bc2	# 46
+0x01b20c03	# 47
+0x01b20d41	# 48
+0xffffffff	# 49 delay
+0x01b20d49	# 50
+0xffffffff	# 51 delay
+0x01b20244	# 52
+0x01b2033d	# 53
+0x01b204a6	# 54
+0x01b20588	# 55
+0x01b206be	# 56
+0x01b2073a	# 57
+0x01b2085b	# 58
+0x01b20977	# 59
+0x01b20afd	# 60
+0x01b20bc7	# 61
+0x01b20c03	# 62
+0x01b20d42	# 63
+0xffffffff	# 64 delay
+0x01b20d4a	# 65
+0xffffffff	# 66 delay
+0x01b2021d	# 67
+0x01b20341	# 68
+0x01b20495	# 69
+0x01b20589	# 70
+0x01b2067b	# 71
+0x01b20739	# 72
+0x01b2086c	# 73
+0x01b20976	# 74
+0x01b20a67	# 75
+0x01b20bc5	# 76
+0x01b20c03	# 77
+0x01b20d43	# 78
+0xffffffff	# 79 delay
+0x01b20d4b	# 80
+0xffffffff	# 81 delay
+0x01b202d5	# 82
+0x01b2033b	# 83
+0x01b204a4	# 84
+0x01b205a1	# 85
+0x01b20620	# 86
+0x01b20731	# 87
+0x01b2085d	# 88
+0x01b2095e	# 89
+0x01b20a0a	# 90
+0x01b20bd3	# 91
+0x01b20c03	# 92
+0x01b20d44	# 93
+0xffffffff	# 94 delay
+0x01b20d4c	# 95
+0xffffffff	# 96 delay
+0x01b202f0	# 97
+0x01b2034f	# 98
+0x01b2046c	# 99
+0x01b205f5	# 100
+0x01b2061b	# 101
+0x01b20701	# 102
+0x01b20894	# 103
+0x01b2090a	# 104
+0x01b20af5	# 105
+0x01b20bee	# 106
+0x01b20c03	# 107
+0x01b20d45	# 108
+0xffffffff	# 109 delay
+0x01b20d4d	# 110
+0xffffffff	# 111 delay
+0x01b202ee	# 112
+0x01b2033e	# 113
+0x01b20423	# 114
+0x01b20582	# 115
+0x01b206ef	# 116
+0x01b2073e	# 117
+0x01b208d9	# 118
+0x01b2097d	# 119
+0x01b20a1e	# 120
+0x01b20bc2	# 121
+0x01b20c03	# 122
+0x01b20d46	# 123
+0xffffffff	# 124 delay
+0x01b20d4e	# 125
+0xffffffff	# 126 delay
+0x01b21035	# 127
+0x01b21132	# 128
+0x01b2121c	# 129
+0x01b21304	# 130
+0x01b21421	# 131
+0x01b21500	# 132
+0x01b21674	# 133
+0x01b21700	# 134
+0x01b20162	# 135
+0x01b20003	# 136
+0x01b200a3	# 137
+0x01b20043	# 138
+0x01c18380	# 139
+0x01b21800	# 140

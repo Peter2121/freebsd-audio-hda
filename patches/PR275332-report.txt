@@ -1,0 +1,169 @@
+PR 275332 - Conexant CX8070 (14f1:1f86): squeal / silent speakers
+Root cause analysis and proposed patch
+=====================================================================
+
+Summary
+-------
+The CX8070 stays powered while the laptop is off on AC (S5) and keeps
+all its register state across reboot and power-off. FreeBSD never
+quiesces the codec at shutdown: no device_shutdown reaches hdaa, so the
+codec is left in D0 with EAPD on and the speaker pin enabled. While the
+laptop is off, plugging in cables (HDMI monitor, Ethernet, USB hub) or
+the power-on ramp latches a fault in the live speaker amplifier. The
+result is a short squeal at power-on and another one when hdaa enables
+the speaker during boot. The speaker pin is then disabled behind the
+driver's back, and the speakers stay silent. Only a D3 -> D0 power
+transition clears the latch. FreeBSD never makes one (it never leaves
+D0), whereas Windows (idle D3) and Linux (D3 at shutdown) do, which is
+why "booting Windows fixes it".
+
+A userland quiesce at shutdown (EAPD off, pins off, codec D3) removed
+the problem in every test. The attached patch does this in the driver,
+and also power cycles the codec at attach/resume as a safety net.
+Both parts are limited to 14f1:1f86 (CX8070) and 14f1:1f87 (SN6140).
+
+Hardware / software
+-------------------
+Lenovo ThinkPad E15 Gen1 (20RD), BIOS R16ET37W (1.23)
+HDA controller Intel Comet Lake-LP 8086:02c8, subsystem 17aa:5079
+Codec cad 0: Conexant 0x14f11f86 rev 0x100100, codec SSID 17aa:507a
+         (Linux names it CX11880; the Windows INF says "E15 ... MUDFLAP")
+Codec cad 2: Intel Kaby Lake HDMI 8086:280b
+FreeBSD 15.1-RELEASE-p1 GENERIC, drm-kmod i915kms, PulseAudio (module-oss)
+Hints: hint.hdaa.0.gpio_config="0=disable"
+       hint.hdac.0.cad0.nid22.config="as=1 seq=15"
+
+Method
+------
+* A small KLD + CLI ("hdaverb", like Linux hda-verb) sends raw verbs to
+  a codec through HDAC_CODEC_COMMAND under the hdac mutex. It is used
+  for live codec dumps (power states incl. PS-Act/SettingsReset, pin
+  ctl, EAPD, amps, converter formats, the Conexant coefficient registers
+  on nid 0x1c, and the EQ register file on nid 0x1b) and for controller
+  registers.
+* A once-per-second watcher (GET verbs to cad 0 only), started from rc
+  before kld_list, logs every change of the AFG power state, speaker/HP
+  pin ctl, EAPD, HP sense and fault flags.
+* A Windows collector (driver stack, INF, registry) on the same laptop.
+* All tools and raw data can be provided on request.
+
+Findings
+--------
+1. State persistence (marker test). The converter formats of DAC 0x11
+   and digital converter 0x20 are never touched by FreeBSD (power-on
+   default 0x0031). A marker value 0x0811 was written to both:
+     - FreeBSD warm reboot (shutdown -r)           -> marker KEPT
+     - shutdown -p, 5 min off, AC connected        -> marker KEPT
+     - shutdown -p, 8 min off, AC disconnected     -> RESET to 0x0031
+   So the codec ignores the HDA link reset at shutdown (hdac_reset),
+   BIOS POST and the link reset at attach. With AC it stays powered in
+   S5. FreeBSD never sends a function group reset.
+
+2. Resets. A single AFG reset (verb 0x7ff) changes almost nothing
+   (markers, EAPD, D0 and vendor registers survive). A double AFG reset
+   resets the standard widget state (all nodes D3 with PS-SettingsReset,
+   converter formats, amps; the beep amp default is 0x03) but keeps EAPD,
+   the output pin controls and the vendor blocks on nid 0x1b/0x1c.
+   Note: "sysctl dev.hdaa.0.reconfig=1" never calls hdaa_powerup(), so
+   after a reset that leaves the codec in D3 it cannot restore sound.
+
+3. Windows driver (Conexant/Synaptics CHDRT64ISST.sys 9.0.285.40 on
+   Intel SST; the INF has an explicit entry for SSID 17AA507A):
+   ResetAudioFgOnStart=1, IdlePowerState=3 (D3 after 30 s idle),
+   EnBIOSPortAMuteCtrl=1, headset "OverrideVerbs" on 0x1c/0x18, and 113
+   "HWEQVerbs" writes (plus 14 delay markers) that program a speaker
+   hardware EQ in vendor widget 0x1b. The EQ registers can be read back
+   with verb 0xA (payload reg<<8). The EQ is NOT needed: speakers and
+   headphones work with the power-on default EQ (all coefficients 0).
+
+4. Bad state captured (HDMI connected, PulseAudio default sink dsp0,
+   no cad-2 timeouts, so not a routing issue):
+     - speaker pin 0x17: pin ctl in hardware 0x00, while the driver cache
+       (dev.hdaa.0.nid23) says 0x40 OUT. EAPD 0x02, D0, DAC unmuted,
+       no headphones (HP sense 0).
+     - FreeBSD writes this pin only in hdaa_audio_commit() and
+       hdaa_hpredir_handler(), and both update the cache. So the 0x00
+       was not written by FreeBSD.
+     - Conexant coefficient register 0x1c/3 (verb 0xc30) reads 0x013;
+       0x012 when the pin is on. Bit 0 acts as a "speaker port shut
+       down" flag.
+   Recovery escalation in that state:
+     beep generator off / beep amp mute / EAPD off-on : still silent
+     rewrite pin 0x17 ctl = 0x40       : SQUEAL + distorted tone; the
+                                         watcher shows the pin dropping
+                                         back to 0x00 (flag 0x013) 2-3 s
+                                         later, with no software writing
+     AFG + all nodes D3, 1 s, D0, then reconfig : sound OK, stays OK
+   The register dumps after "rewrite pin" (squeal) and after "D3->D0"
+   (OK) are identical. The fault is internal state that only a power
+   transition clears.
+
+5. Reproduction (same routine every time: shutdown -p on AC, plug HDMI
+   + Ethernet + USB hub while off, power on):
+     without quiesce at shutdown : 3/3 bad (short squeal at power-on,
+                                   short squeal during boot, silent)
+     with userland quiesce in /etc/rc.shutdown.local (beep gen off, DAC
+     mute, EAPD off, pins off, all nodes + AFG D3; the codec reads back
+     0x233 = D3) : 2/2 good, no squeal at power-on, speaker pin 0x40 and
+                   flag clear at boot.
+   A clean start (power-off on battery, no cables) is also always good.
+
+6. FreeBSD code path:
+     hdac_shutdown() -> bus_generic_shutdown() -> hdacc has no
+     device_shutdown method -> hdaa never sees shutdown; then
+     hdac_reset(false) puts the link in reset with the codec live.
+     hdaa_powerup() sends D0 to a codec that is usually already in D0,
+     waits 100 us and never checks PS-Act, so no power transition
+     ever happens.
+   Linux: cx_auto_shutdown() turns EAPD off ("Turn the problematic codec
+   into D3 to avoid spurious noises from the internal speaker during
+   (and after) reboot"), and snd_hda_codec_shutdown() puts the codec in
+   D3. hda_set_power_state() polls until PS-Act matches. Linux bug 220210
+   (same laptop, 17aa:5079) added a runtime power-save denylist entry,
+   which also points at this codec's sensitivity around power
+   transitions.
+
+Proposed patch (attached: pr275332-cx8070-quiesce-pwrcycle.diff)
+---------------------------------------------------------------
+Against releng/15.1 (applies with patch -p1 or git apply), files
+sys/dev/sound/pci/hda/{hdac.h,hdacc.c,hdaa.c}:
+
+* hdac.h/hdacc.c: HDA_CODEC_CX8070 (14f1:1f86) and HDA_CODEC_SN6140
+  (14f1:1f87) with names. hdacc gets
+  DEVMETHOD(device_shutdown, bus_generic_shutdown), so function groups
+  receive device_shutdown.
+* hdaa.c, only for these two codecs (hdaa_codec_needs_pwrcycle()):
+  - hdaa_shutdown(): stop running channels, mute DAC outputs, EAPD off
+    (respecting HDAA_QUIRK_EAPDINV), clear OUT/HP in output pin
+    controls, 100 ms depop, all nodes and the AFG to D3 (verified).
+  - hdaa_powerup() -> hdaa_powerup_cycle(): if the AFG is not in D3,
+    put all nodes and the AFG in D3, hold hint.hdaa.N.pwrcycle_ms
+    (default 300 ms, 0 disables the D3 phase), then D0 with PS-Act
+    polling (hdaa_set_power_state_wait(), modelled on Linux
+    hda_set_power_state()). This runs at attach, resume and
+    reconfig.
+  - hdaa_sysctl_reconfig(): calls hdaa_powerup() for these codecs, so
+    "sysctl dev.hdaa.N.reconfig=1" works as a runtime recovery.
+  Other codecs are unaffected; only the extra bus_generic_shutdown
+  pass in hdacc applies to all, and hdaa_shutdown() returns at once
+  for them.
+
+Testing status: compile-tested (-Werror, as the snd_hda module) on
+15.1; boot tests of the patched kernel are in progress (clean shutdown
+on AC with cables plugged while off; forced power-off; suspend/resume).
+The equivalent userland sequence was tested as described above.
+
+Possible follow-ups (not in this patch)
+--------------------------------------
+* Idle D3 for this codec (as Windows/Linux do), with care given Linux
+  bug 220210.
+* Generalize hdaa_shutdown() to all codecs (Linux does D3 at shutdown
+  for every codec).
+* Separate issue seen during the analysis: with no HDMI display
+  connected, i915 powers down the display audio well, and every open of
+  the HDMI pcm (PulseAudio opens /dev/dsp1) causes ~60 command timeouts
+  on cad 2. Each timeout busy-waits about 100 ms with the hdac mutex held,
+  stalling all HDA activity (audible glitches on the analog codec).
+  FreeBSD has no i915 audio-component / display-power request like
+  Linux. Workaround: compat.linuxkpi.i915_disable_power_well=0, or do
+  not open dsp1.
