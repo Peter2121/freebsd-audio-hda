@@ -144,17 +144,61 @@ sys/dev/sound/pci/hda/{hdac.h,hdacc.c,hdaa.c}:
     reconfig.
   - hdaa_sysctl_reconfig(): calls hdaa_powerup() for these codecs, so
     "sysctl dev.hdaa.N.reconfig=1" works as a runtime recovery.
+  - hdaa_unconfigure(): resets the cached jack state
+    (w->wclass.pin.connected = 2, as at attach). Without it, a reconfig
+    with headphones plugged in leaves the speakers enabled too:
+    hdaa_audio_commit() re-enables all output pins and
+    hdaa_presence_handler() returns early because the presence equals the
+    cached value, so the HP redirection is not applied again. This is an
+    existing bug for all codecs; the patch fixes it only for these two,
+    where it was tested.
   Other codecs are unaffected; only the extra bus_generic_shutdown
   pass in hdacc applies to all, and hdaa_shutdown() returns at once
   for them.
 
-Testing status: compile-tested (-Werror, as the snd_hda module) on
-15.1; boot tests of the patched kernel are in progress (clean shutdown
-on AC with cables plugged while off; forced power-off; suspend/resume).
-The equivalent userland sequence was tested as described above.
+Testing (GENERIC 15.1-RELEASE-p7 + patch, hw.snd.verbose=4, userland
+quiesce removed, watcher running):
+  * Clean shutdown -p on AC, HDMI + hub plugged in while off, 3 runs:
+    3/3 no squeal, speakers OK. At boot hdaa prints "Codec power state at
+    power-up: 0x00000233, no D3 phase", i.e. the codec was still in the
+    D3 state hdaa_shutdown() left it in. Before the patch: 3/3 bad.
+  * Forced power-off (hw.acpi.power_button_state=NONE + long press, so
+    no shutdown code ran), HDMI + Ethernet + hub plugged in while off:
+    squeal at power-on (cannot be avoided: the previous session left
+    the amplifier live), but no squeal during boot; "Power cycling the
+    codec: AFG was D0, D3 for 300 ms"; speaker pin 0x40 and fault flag
+    clear; speakers OK. Before the patch this ended silent.
+  * Suspend/resume (acpiconf -s 3): codec found in D3 at resume (the
+    existing hdaa_suspend() puts the AFG in D3), sound and headphone
+    redirection OK.
+  * reconfig: power cycle runs, pcm detaches and reattaches, sound OK.
+  * No "did not reach power state" messages, no command timeouts.
+  * hdaa_unconfigure() jack-state fix (added after the tests above,
+    kernel rebuilt): reconfig with headphones plugged in now logs
+    "Redirect output to: headphones" after the power cycle, and the
+    speaker pin stays off; after unplugging, the sound goes back to the
+    speakers.
+
+Observation, not addressed by the patch: headset jack detection
+-----------------------------------------------------------------
+Once (first plug-in after a boot, unplugged with music playing), the
+codec kept reporting presence on both 0x16 (HP) and 0x19 (headset mic)
+with nothing plugged in, and coefficient 0x1c/b read 0x800 ("CTIA" in
+Linux's decoding), so the sound stayed on the headphones. Neither a
+reconfig with its D3/D0 cycle nor SET_PIN_SENSE cleared it; it cleared
+after further plug/unplug cycles. It was not reproduced in more than 20
+later cycles. Normal plug sequence: 0x1c/a goes 0x03 -> 0x83 (bit 0x080
+= headset type detect done), 0x1c/b = 0x800 (CTIA) or 0 (headphones);
+unplug: 0x1c/a -> 0. Linux manages this combo jack for 14f1:1f86/1f87
+(cx_fixup_headset_recog(): 0x1c reg b = 0xe10 and the 0x19 pin control
+at init; cx_update_headset_mic_vref() on 0x19 plug/unplug). FreeBSD
+leaves 0x19 disabled and never writes reg b. A port of that headset
+handling is a possible follow-up.
 
 Possible follow-ups (not in this patch)
 --------------------------------------
+* Port the Linux CX11880/SN6140 headset handling (see above).
+* Apply the hdaa_unconfigure() jack-state reset to all codecs.
 * Idle D3 for this codec (as Windows/Linux do), with care given Linux
   bug 220210.
 * Generalize hdaa_shutdown() to all codecs (Linux does D3 at shutdown

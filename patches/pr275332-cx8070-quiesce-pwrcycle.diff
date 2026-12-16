@@ -17,6 +17,9 @@ Apply:   cd /usr/src && patch -p1 < pr275332-cx8070-quiesce-pwrcycle.diff
     with PS-Act verification (like Linux hda_set_power_state()).
   - reconfig sysctl also power cycles, so "sysctl dev.hdaa.N.reconfig=1"
     recovers a latched codec at runtime.
+  - reconfig also forgets the cached jack state (pin.connected), so the
+    headphone redirection is re-applied when headphones are plugged in.
+
 --- a/sys/dev/sound/pci/hda/hdac.h
 +++ b/sys/dev/sound/pci/hda/hdac.h
 @@ -812,6 +812,8 @@
@@ -49,7 +52,7 @@ Apply:   cd /usr/src && patch -p1 < pr275332-cx8070-quiesce-pwrcycle.diff
  	DEVMETHOD(bus_child_pnpinfo,	hdacc_child_pnpinfo_method),
 --- a/sys/dev/sound/pci/hda/hdaa.c
 +++ b/sys/dev/sound/pci/hda/hdaa.c
-@@ -5272,12 +5272,118 @@
+@@ -5272,13 +5272,119 @@
  
  	hdaa_gpio_commit(devinfo);
  	hdaa_gpo_commit(devinfo);
@@ -80,8 +83,8 @@ Apply:   cd /usr/src && patch -p1 < pr275332-cx8070-quiesce-pwrcycle.diff
 +	default:
 +		return (0);
 +	}
-+}
-+
+ }
+ 
 +/*
 + * Set a power state and wait (up to timeout ms) until the node reports it
 + * as the actual power state (PS-Act), like Linux hda_set_power_state().
@@ -114,7 +117,7 @@ Apply:   cd /usr/src && patch -p1 < pr275332-cx8070-quiesce-pwrcycle.diff
 + * then back to D0 with verification.  The hold time can be changed with
 + * hint.hdaa.N.pwrcycle_ms (default 300, 0 disables the D3 phase).
 + */
-+static void
+ static void
 +hdaa_powerup_cycle(struct hdaa_devinfo *devinfo)
 +{
 +	uint32_t res;
@@ -154,21 +157,43 @@ Apply:   cd /usr/src && patch -p1 < pr275332-cx8070-quiesce-pwrcycle.diff
 +		hdaa_set_power_state_wait(devinfo, i,
 +		    HDA_CMD_POWER_STATE_D0, 10);
 +	}
- }
- 
- static void
++}
++
++static void
  hdaa_powerup(struct hdaa_devinfo *devinfo)
  {
  	int i;
-+
+ 
 +	if (hdaa_codec_needs_pwrcycle(devinfo)) {
 +		hdaa_powerup_cycle(devinfo);
 +		return;
 +	}
- 
++
  	hda_command(devinfo->dev,
  	    HDA_CMD_SET_POWER_STATE(0,
-@@ -6499,6 +6605,8 @@
+ 	    devinfo->nid, HDA_CMD_POWER_STATE_D0));
+@@ -6319,8 +6425,19 @@
+ 		w->ossmask = 0;
+ 		for (j = 0; j < w->nconns; j++)
+ 			w->connsenable[j] = 1;
+-		if (w->type == HDA_PARAM_AUDIO_WIDGET_CAP_TYPE_PIN_COMPLEX)
++		if (w->type == HDA_PARAM_AUDIO_WIDGET_CAP_TYPE_PIN_COMPLEX) {
+ 			w->wclass.pin.config = w->wclass.pin.newconf;
++			/*
++			 * Forget the cached jack state.  hdaa_audio_commit()
++			 * re-enables all output pins, and hdaa_sense_init()
++			 * only redirects to headphones when the presence
++			 * differs from the cached value, so with headphones
++			 * plugged in a reconfig would leave the speakers on.
++			 * Limited to the codecs handled above (tested there).
++			 */
++			if (hdaa_codec_needs_pwrcycle(devinfo))
++				w->wclass.pin.connected = 2;
++		}
+ 		if (w->eld != NULL) {
+ 			w->eld_len = 0;
+ 			free(w->eld, M_HDAA);
+@@ -6499,6 +6616,8 @@
  	}
  	hdaa_lock(devinfo);
  	hdaa_unconfigure(dev);
@@ -177,7 +202,7 @@ Apply:   cd /usr/src && patch -p1 < pr275332-cx8070-quiesce-pwrcycle.diff
  	hdaa_configure(dev);
  	hdaa_unlock(devinfo);
  	bus_attach_children(dev);
-@@ -6511,7 +6619,78 @@
+@@ -6511,7 +6630,78 @@
  	return (0);
  }
  
@@ -256,7 +281,7 @@ Apply:   cd /usr/src && patch -p1 < pr275332-cx8070-quiesce-pwrcycle.diff
  hdaa_suspend(device_t dev)
  {
  	struct hdaa_devinfo *devinfo = device_get_softc(dev);
-@@ -6857,6 +7036,7 @@
+@@ -6857,6 +7047,7 @@
  	DEVMETHOD(device_detach,	hdaa_detach),
  	DEVMETHOD(device_suspend,	hdaa_suspend),
  	DEVMETHOD(device_resume,	hdaa_resume),

@@ -7,8 +7,9 @@ other codec behaves exactly as before.
 
 Status: it compiles with `-Werror` as the `snd_hda` module against
 `/usr/src` (releng/15.1, commit `bb03631fe3b7`, 15.1-RELEASE-p7 sources),
-and it applies cleanly with `patch -p1` and `git apply`. It has **not been
-booted yet**.
+and it applies cleanly with `patch -p1` and `git apply`. The first version
+was booted and passed P0–P3 on 2026-12-16; the current version adds the
+reconfig jack fix and passed P4 the same day (`ANALYSIS.md` section 9).
 
 `snd_hda` is compiled into the GENERIC kernel, so the patched driver can
 only be tested by building a kernel. The steps below install the test
@@ -49,14 +50,52 @@ The dry run must report every hunk as "succeeded". Remove any `*.orig`
 files that patch(1) may leave behind:
 `doas find sys/dev/sound/pci/hda -name '*.orig' -delete`.
 
+**Updating from an earlier version of the patch.** Put the three files back
+to the original sources first, then apply the new version:
+
+```sh
+cd /usr/src
+doas git checkout -- sys/dev/sound/pci/hda
+doas git status --short sys/dev/sound            # must print nothing
+doas patch -p1 < $PRJ/patches/pr275332-cx8070-quiesce-pwrcycle.diff
+doas find sys/dev/sound/pci/hda -name '*.orig' -delete
+```
+
+Then rebuild (step 2). The object tree is already clean from the first
+build, so skip the `rm -rf`: the incremental build only recompiles the
+changed files and takes a few minutes.
+
 ## 2. Build the kernel
 
 This takes roughly 45–90 minutes on the i7-10510U (8 threads). The kernel
 and all its modules are built in `/usr/obj`.
 
+**Build with a clean environment.** With `doas`'s `keepenv`, variables from
+your shell profile reach the build. `CFLAGS=-I/usr/local/include` or
+`CPATH=/usr/local/include` (also `LDFLAGS`, `LIBRARY_PATH`) make kernel
+modules pick up userland headers from packages. For example,
+`/usr/local/include/linux/types.h` from `v4l_compat` shadows the LinuxKPI
+header and the `bnxt` modules fail with `fatal error: 'stdint.h' file not
+found`. `env -i` avoids this.
+
+**Start from a clean object tree.** Since FreeBSD 12, `buildkernel` is
+incremental by default (`WITHOUT_CLEAN`). Objects and `.depend` files from
+an older build in `/usr/obj` are reused even when they belong to a much
+older source tree. On this laptop, leftovers from a 2022 build made the
+`zfs` module compile the old `sys/cddl/.../lz4.c`, and linking failed with
+`ld: error: duplicate symbol: lz4_init` (and `lz4_fini`). `/usr/obj` holds
+only build output, so it is safe to delete:
+
+```sh
+doas rm -rf /usr/obj/usr/src/amd64.amd64
+```
+
+Then build:
+
 ```sh
 cd /usr/src
-doas make -j8 buildkernel KERNCONF=GENERIC 2>&1 | tee /tmp/buildkernel.log | tail -5
+doas env -i PATH=/sbin:/bin:/usr/sbin:/usr/bin HOME=/root TERM=$TERM \
+    make -j8 buildkernel KERNCONF=GENERIC 2>&1 | tee /tmp/buildkernel.log | tail -5
 ```
 
 It ends with `--- Kernel build for GENERIC completed on ...`. If it
@@ -66,11 +105,14 @@ copy it to `$PRJ` if needed).
 ## 3. Install it into a separate directory
 
 ```sh
-doas make installkernel KERNCONF=GENERIC KODIR=/boot/kernel.pr275332
+doas env -i PATH=/sbin:/bin:/usr/sbin:/usr/bin HOME=/root \
+    make installkernel KERNCONF=GENERIC KODIR=/boot/kernel.pr275332
 ls /boot/kernel.pr275332/kernel /boot/kernel.pr275332/snd_*.ko | head -3
 ```
 
 `/boot/kernel` (the current kernel) and `/boot/kernel.old` are unchanged.
+When `/boot/kernel.pr275332` already exists (a rebuild), installkernel
+first renames it to `/boot/kernel.pr275332.old`.
 
 ## 4. Boot the test kernel once
 
@@ -95,7 +137,10 @@ Expected:
 
 * `hdacc0: <Conexant CX8070 HDA CODEC> at cad 0 on hdac0` (new name), and
 * on this first boot, because the old kernel left the codec in D0:
-  `hdaa0: Power cycling the codec: AFG was D0, D3 for 300 ms`;
+  `hdaa0: Power cycling the codec: AFG was D0, D3 for 300 ms`. If the
+  old kernel shut down through `rc.shutdown.local` (the userland
+  quiesce), the codec is already in D3 and the line is
+  `Codec power state at power-up: 0x00000233, no D3 phase` instead;
 * no `did not reach power state` lines.
 
 Check that speakers and headphones work. Then check that the runtime
@@ -111,8 +156,14 @@ reversible):
 
 ```sh
 doas sysrc -f /boot/loader.conf kernel="kernel.pr275332"
-doas sysrc -f /boot/loader.conf hw.snd.verbose=4
+echo 'hw.snd.verbose="4"' | doas tee -a /boot/loader.conf
+grep -E '^(kernel|hw\.snd\.verbose)=' /boot/loader.conf   # both lines
 ```
+
+`sysrc` only accepts names that are valid shell variable names. It
+refuses dotted loader tunables like `hw.snd.verbose` ("name contains
+characters not allowed in shell"), so that line is appended with
+`tee -a`.
 
 ## 5. Tests
 
@@ -125,6 +176,15 @@ doas mv /etc/rc.shutdown.local /etc/rc.shutdown.local.disabled
 
 Log every run in `boot-log.csv`, or tell Claude the results; the logs are
 `/var/log/hda-watch.log`, `dmesg`, and `snapshots/`.
+
+**Headphone check after every boot and resume.** Make it the first jack
+action of the boot: start
+`doas sh $PRJ/tools/scripts/hda-jack.sh watch`, play music on the speakers,
+plug the headphones in (sound moves to them), unplug (sound comes back to
+the speakers). If, with nothing plugged in, the watch still shows
+`HP16=IN`, do not touch the jack and run
+`doas sh $PRJ/tools/scripts/hda-jack.sh probe stuck` and then
+`doas sh $PRJ/tools/scripts/hda-jack.sh try` (see `ANALYSIS.md` 9.2).
 
 ### P1: clean shutdown on AC (F1, the shutdown quiesce) — 3 runs
 
@@ -154,14 +214,22 @@ Expected:
 This simulates a crash or a forced power-off, where no shutdown code runs:
 
 1. Running with speakers OK, AC connected.
-2. **Hold the power button about 5 s** until the laptop switches off
-   (forced off: no shutdown at all, the codec stays live).
-3. While off, plug in HDMI, Ethernet and the hub.
-4. Power on.
+2. Make FreeBSD ignore the power button, otherwise a press starts a
+   normal shutdown (and the kernel quiesce runs). This lasts until the
+   next boot:
+   ```sh
+   sync
+   doas sysctl hw.acpi.power_button_state=NONE
+   ```
+3. **Hold the power button** (4–10 s) until the laptop switches off
+   (forced off in hardware: no shutdown code at all, the codec stays live).
+4. While off, plug in HDMI, Ethernet and the hub.
+5. Power on.
 
 Expected:
 
-* a squeal at power-on is still possible (nothing ran before power-off);
+* a squeal at power-on is still possible (nothing ran before power-off),
+  but **no squeal during the boot**;
 * during the boot: `Power cycling the codec: AFG was D0, D3 for 300 ms`;
 * after login the **speakers work** (no silent state), the watcher shows
   `spk17ctl=40 c1c3=12`, and it stays that way. Before the patch this
@@ -172,14 +240,40 @@ If P2 still ends silent, try a longer hold for the next boot only:
 (the recover script that fixed it used 1 s), and as a runtime recovery
 `doas sysctl dev.hdaa.0.reconfig=1`.
 
+Alternative if the forced off is not possible: boot the stock kernel once
+(`doas nextboot -k kernel`, `rc.shutdown.local` still disabled), then a
+normal `shutdown -p`, cables plugged in while off, power on. The stock
+kernel leaves the codec live like a crash, and the next boot (patched
+kernel, `kernel=` in loader.conf) must recover it.
+
 ### P3: suspend/resume (sanity) — once
 
-`doas acpiconf -s 3`, wake up with the power button, then play sound.
+`doas acpiconf -s 3`, wake up with the power button, then play sound and do
+the headphone check.
+
+Expected: `Codec power state at power-up: 0x00000233, no D3 phase` on
+resume (the stock `hdaa_suspend()` already puts the codec in D3, and it
+keeps that through S3), sound and headphone switching OK.
+
+### P4: reconfig with headphones plugged in (reconfig jack fix) — once
+
+1. Play music, plug the headphones in: sound in the headphones only.
+2. Keep them plugged in, stop the music, and run
+   `doas sysctl dev.hdaa.0.reconfig=1` (it prints `0 -> 0`, that is normal).
+3. Play music again.
+
+Expected: sound in the headphones only, not from the speakers;
+`dmesg | tail -40 | grep -i 'redirect\|power cycling'` shows
+`Power cycling the codec: ...` followed by `Redirect output to: headphones`;
+`/var/log/hda-watch.log` ends with `spk17ctl=0 ... hp16ctl=c0`. Then unplug:
+the sound goes back to the speakers. Before this fix, the speakers stayed
+on after such a reconfig.
 
 ## 6. Going back to the stock kernel
 
 ```sh
-doas sysrc -f /boot/loader.conf -x kernel hw.snd.verbose  # if you set them in step 4
+doas sysrc -f /boot/loader.conf -x kernel                 # if you set them in step 4
+doas sed -i '' '/^hw\.snd\.verbose=/d' /boot/loader.conf  # (sysrc cannot remove it)
 doas nextboot -D                                          # cancel a pending nextboot
 doas shutdown -r now                                      # boots /boot/kernel again
 # optional cleanup:
@@ -210,4 +304,5 @@ kernel.
   then D0, polling PS-Act until the codec confirms the state (Linux
   `hda_set_power_state()`).
 * `sysctl dev.hdaa.N.reconfig=1` now includes the power cycle, as a
-  runtime recovery.
+  runtime recovery, and forgets the cached jack state so that the
+  headphone redirection is applied again (CX8070/SN6140 only).

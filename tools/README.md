@@ -36,6 +36,7 @@ re-commits FreeBSD's configuration.
 | `rc.shutdown.local.example` | Runs `hda-quiesce.sh` automatically at `shutdown -r/-p now` (test T3) |
 | `hda-watch.sh [s]` + `rc.d-hdawatch.example` | Read-only poller (cad 0 only): logs every change of AFG power, speaker/HP pin ctl, EAPD, HP sense, DAC amp, beep, 0x1c reg3, EQ 0x19/0x1a to `/var/log/hda-watch.log`; the rc.d example starts it before `kld_list` |
 | `hda-eqdump.sh [label]` | Read-only probe of the hardware-EQ register file on vendor widget 0x1b, compared with the values the Windows driver writes (log: `eq-log.txt`) |
+| `hda-jack.sh probe\|watch\|try` | Headphone/headset jack detection (pins 0x16/0x19, Conexant regs a/b on 0x1c): one-shot dump plus a re-measure, a live monitor for plug/unplug tests, and `try` (writes) applies the Linux CX8070 headset actions one by one when the detection is stuck (log: `jack-log.txt`) |
 | `hda-marker.sh set\|check\|clear` | Persistence test T11: writes a harmless marker into converters FreeBSD never uses, and after the next boot reports whether the codec was reset (log: `marker-log.txt`) |
 | `hda-replay.sh` | Replays a Linux verb trace (`verbs-bind-cad0.txt`) on FreeBSD |
 

@@ -669,9 +669,94 @@ nodes + AFG to D3), and `hdaa_powerup()` power cycles D3 → D0 with PS-Act
 verification at attach, resume and reconfig
 (`hint.hdaa.N.pwrcycle_ms`, default 300). Compile-tested (-Werror,
 snd_hda module) and apply-tested (`patch -p1`, `git apply --check`) against
-releng/15.1 `bb03631fe3b7`. Not booted yet.
+releng/15.1 `bb03631fe3b7`. Booted and tested on 2026-12-16 (section 9).
+Revised the same day with a reconfig fix (section 9.3).
 
 * Build/test guide: `patches/BUILD-AND-TEST.md` (separate KODIR
   `/boot/kernel.pr275332` + one-shot `nextboot`; tests P1 clean shutdown on
   AC, P2 forced power-off, P3 suspend/resume).
 * Text for the ticket: `patches/PR275332-report.txt`.
+
+## 9. Patched kernel tests (2026-12-16)
+
+Kernel `15.1-RELEASE-p7 ... bb03631fe3b7-dirty` (GENERIC + patch), installed
+in `/boot/kernel.pr275332`. Build problems on the way (doas `keepenv`
+leaking `CFLAGS`/`CPATH`, stale 2022 objects in `/usr/obj`) are described in
+`patches/BUILD-AND-TEST.md`. `hw.snd.verbose=4`. Rows in `boot-log.csv`.
+
+### 9.1 Results
+
+| Test | Conditions | Result |
+|---|---|---|
+| P0 18:48 | first boot (nextboot); the stock kernel had shut down with `rc.shutdown.local` | `Codec power state at power-up: 0x00000233, no D3 phase`. `reconfig`: `pcm0: detached`, `Power cycling the codec: AFG was D0, D3 for 300 ms`, reattach, sound OK. (`0 -> 0` from the sysctl is normal: the handler always reads 0.) |
+| P1 ×3 18:59 / 19:01 / 19:06 | `rc.shutdown.local` **disabled**; shutdown -p on AC; HDMI + hub plugged in while off | 3/3: no squeal, `0x00000233, no D3 phase` at power-up (so the kernel's `hdaa_shutdown()` left the codec in D3 and it kept that through S5), watcher `spk17ctl=40 c1c3=12`. Before the patch this routine was 3/3 bad (section 7.2). |
+| P2 19:54 | **forced** power-off (`hw.acpi.power_button_state=NONE` + long press, no shutdown code), HDMI + Ethernet + hub plugged in while off | squeal at power-on (expected: nothing quiesced the codec), **no squeal during boot**, `Power cycling the codec: AFG was D0, D3 for 300 ms`, watcher at +11 s `spk17ctl=40 c1c3=12`, speakers OK. Before the patch this case ended silent with `spk17ctl=0 c1c3=13`. |
+| P3 20:01 | `acpiconf -s 3`, resume | `0x00000233, no D3 phase`: the stock `hdaa_suspend()` already puts the AFG in D3 and the codec kept it through S3. Music and headphone switching OK. |
+
+No `did not reach power state` messages and no HDA command timeouts in any
+of these boots.
+
+The power-on squeal in P2 cannot be prevented by the OS: it happens before
+any code runs, because the previous session left the amplifier live. The
+second (boot-time) squeal is gone because the D3 phase clears the fault
+before `hdaa_audio_commit()` enables the speaker pin.
+
+### 9.2 Headphone jack detection (separate, rare)
+
+Tool: `tools/scripts/hda-jack.sh probe|watch|try` (log `jack-log.txt`).
+
+* **Once** (P1 run 3, first plug-in of the boot at 19:07:22, unplug about
+  19:08 with music playing), the codec kept reporting presence on the HP
+  pin 0x16 **and** the headset-mic pin 0x19 (`GET_PIN_SENSE` = 0x80000000)
+  with nothing plugged in. Coefficient register 0x1c/b read 0x800
+  ("CTIA headset" in Linux's decoding). FreeBSD therefore kept the sound on
+  the headphones. The state survived a `reconfig` (with its D3 → D0 power
+  cycle) and a re-measure (`SET_PIN_SENSE` 0x709). It cleared only after a
+  further plug + unplug + plug that the codec did not see; the next unplug
+  was detected again.
+* Not reproduced afterwards in more than 20 plug/unplug cycles, with and
+  without music, quick and slow, including the first jack action after the
+  P2 boot and after the P3 resume.
+* Normal sequence seen with `watch` (0x1c register a / b):
+  plug: a = 0x03 → (0x43 / 0x63) → 0x83 (bit 0x080 = "headset type detect
+  done"), presence IN, b = 0x800 (CTIA) or 0 (plain headphones, seen after
+  a slow insertion); unplug: a = 0x80 → 0x00, presence out, b = 0.
+  Starting playback briefly sets a = 0x10. 0x16 and 0x19 always change
+  together (one combo jack with one detection switch).
+* Linux (`sound/hda/codecs/conexant.c`, 14f1:1f86 "CX11880" and 14f1:1f87
+  "SN6140") manages the combo jack and FreeBSD does not:
+  `cx_fixup_headset_recog()` at every init writes 0x1c reg b = 0xe10
+  ("set OFF voltage for DFET from -1.2V to -0.8V, set headset micbias
+  register value adjustment trim from 2.2K ohms to 2.0K ohms") and sets the
+  0x19 pin ctl to 0x24 / 0x20 depending on presence ("fix reboot headset
+  type recognize fail issue"). A jack callback on 0x19
+  (`cx_update_headset_mic_vref()`) sets 0x20 on unplug, and on plug waits
+  for reg a bit 0x080, reads the type from reg b and sets 0x24. FreeBSD
+  leaves 0x19 disabled (pin ctl 0, no unsolicited events) and never writes
+  reg b.
+* Assessment: a codec-internal detection latch, not caused by the patch as
+  far as can be seen (the patch does not touch these registers, and the
+  stuck state was not cleared by a power cycle either). The patch does not
+  address it. If it comes back, `hda-jack.sh try` applies the Linux actions
+  one at a time to find which one releases it. A port of the Linux headset
+  handling is a possible follow-up.
+
+### 9.3 Reconfig fix added to the patch
+
+Found while analysing the jack problem: `hdaa_unconfigure()` resets most
+widget state but not `w->wclass.pin.connected`. `hdaa_audio_commit()` then
+re-enables all output pins, and `hdaa_presence_handler()` returns early when
+the presence equals the cached value. So after `sysctl dev.hdaa.N.reconfig=1`
+with headphones plugged in, the HP redirection is not re-applied and the
+speakers stay on as well. (At 19:08 this accidentally gave the right result:
+the stale "present" was ignored and the speakers came back.) The patch now
+sets `pin.connected = 2` (unknown, as at attach) in `hdaa_unconfigure()`, for
+CX8070/SN6140 only. Compile-tested (-Werror) and apply-tested.
+
+P4 (20:18, rebuilt kernel `#1`): headphones plugged in, then `reconfig`.
+dmesg: `Reconfiguration...`, `Power cycling the codec: AFG was D0, D3 for
+300 ms`, `Pin sense init...`, **`Redirect output to: headphones`**,
+`Reconfiguration done`. The watcher shows `spk17ctl=0 hp16ctl=c0` from the
+plug-in (20:18:26) through the reconfig until the unplug (20:19:07), then
+`spk17ctl=40`: the sound goes back to the speakers. The 300 ms D3 phase is
+too short to appear in the 1 s watcher log.
